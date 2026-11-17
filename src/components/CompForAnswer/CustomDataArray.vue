@@ -119,7 +119,7 @@ watch(
                     return true
                 })
                 if (unsentFiles.length > 0) {
-                    console.log('Sending files:', unsentFiles)
+                    // console.log('Sending files:', unsentFiles)
                     emitter.emit('files-send', unsentFiles)
                 }
             }
