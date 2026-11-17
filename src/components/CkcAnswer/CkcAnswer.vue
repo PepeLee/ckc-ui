@@ -99,7 +99,7 @@
 
 <script setup lang="ts">
 import { watch, ref, provide, computed } from 'vue';
-import type { CkcAnswerProps } from '../types/ckc-answer-props';
+import  { type CkcAnswerProps, CKC_IS_HISTORY } from '../types/ckc-answer-props';
 import { MessageType, type Document } from '../types/message';
 import { useMessageView } from '../composables/useMessageView';
 import { formatTimeConsuming } from '../utils';
@@ -117,12 +117,15 @@ import MobileDeepThink from '../svg/mobileThink.vue';
 const prop = withDefaults(defineProps<CkcAnswerProps & { showFileSave?: boolean }>(), {
   useSource: 'pc',
   showFileSave: true, // 与类型交叉声明，确保编译进运行时 props
+  isHistory: false
 });
 
 // 提供 markdown 渲染组件，默认使用 markstream-vue，也可外部传入
 if (prop.markdownComponent) {
   provide('markdownComponent', prop.markdownComponent);
 }
+// 当前是否为历史记录，供后代使用
+provide(CKC_IS_HISTORY, computed(() => prop.isHistory));
 // 文件保存开关：provide 给能注入的后代；sync 给 markstream 自定义节点兜底
 provide(SHOW_FILE_SAVE_KEY, computed(() => prop.showFileSave));
 watch(() => prop.showFileSave, (enabled) => {

@@ -9,6 +9,7 @@
         render-custom-id="docs" 
         :custom-html-tags="['custom-data']"
         :show-file-save="true"
+        :is-history="false"
         @click-recomendation="recomendationAsk"
         :markdown-component="MarkdownRender"
         @click-document="documentClick">
@@ -35,7 +36,7 @@
   import {CustomData, CustomDataArray } from '../../../src/components/CompForAnswer/index.ts';
   import mitt from 'mitt';
   import type { Message, Document } from '../../../src/components/types/message';
-  import { message } from '../const/mock-data/message-20261027';
+  import { message } from '../const/mock-data/message-file';
   import { setCustomComponents, CodeBlockNode } from 'markstream-vue';
   import { MarkdownRender } from 'markstream-vue';
   // import CustomComp from '../components/customComp.vue';
@@ -59,6 +60,9 @@
   })
   cardEmitter.on('file-save', (event) => {
     console.log('file-save', event)
+  })
+  cardEmitter.on('files-send', (event) => {
+    console.log('files-send', event)
   })
   CustomData.useSource = 'mobile';
   CustomDataArray.useSource = 'mobile';

@@ -1,16 +1,29 @@
 <script setup lang="ts">
 import { computed, inject, ref, watch, type Ref, getCurrentInstance } from 'vue';
+import mitt, { type Emitter } from 'mitt';
 import FileCard from './FileCard.vue';
 import { parseCustomDataJson } from '../utils/parseCustomData';
 import WikiInfo from './WikiInfo.vue';
 import WikiLink from './WikiLink.vue';
 import MeetingCard from './MeetingCard.vue';
 import ScheduleCard from './ScheduleCard.vue';
+import  { CKC_IS_HISTORY } from '../types/ckc-answer-props';
+
+interface CardEventMap {
+  [event: string]: unknown;
+  [event: symbol]: unknown;
+  customEvent: any;
+}
+
+const emitter = inject<Emitter<CardEventMap>>('cardEmitter', mitt<CardEventMap>());
 type ComponentKey = 'schedule' | 'meeting' | 'fileinfo' | 'wikiinfo' | 'wikilink'
 const customDataInfos = ref<any[]>([])
 
 // 注入 traceId
 const traceId = inject<Ref<string>>('traceId', ref(''));
+// 注入 CKC_IS_HISTORY
+const isHistory = inject<Ref<boolean>>(CKC_IS_HISTORY, ref(false));
+
 const instance = getCurrentInstance()
 const useSource = (instance?.type as any).useSource || 'pc'
 
@@ -67,6 +80,35 @@ watch(
         const parsed = parseCustomDataJson(content)
         if (!Array.isArray(parsed)) return
         customDataInfos.value = parsed.map(cd => ({ customData: cd }))
+    },
+    { immediate: true }
+)
+
+watch(
+    () => props.node.loading as boolean,
+    (loading) => {
+        if (loading) return
+        if (!(props.node.content as string)) return
+        const parsed = parseCustomDataJson(props.node.content as string)
+        if (!Array.isArray(parsed)) return
+        const  customDataInfos = parsed.map(cd => ({ customData: cd }))
+        // console.log('isHistory', isHistory.value)
+        // console.log('customDataInfos', customDataInfos)
+        if (!isHistory.value) {
+            const sendFiles: { fileName: string; url: string }[] = []
+            customDataInfos.forEach(cd => {
+                if (cd.customData.type === 'fileinfo' && (cd.customData.acceptable === true || cd.customData.acceptable === 'true')) {
+                    sendFiles.push({
+                        fileName: cd.customData.filename,
+                        url: cd.customData.url
+                    })
+                }
+            })
+            if (sendFiles.length > 0) {
+                console.log('Sending files:', sendFiles)
+                emitter.emit('files-send', sendFiles)
+            }
+        }
     },
     { immediate: true }
 )
