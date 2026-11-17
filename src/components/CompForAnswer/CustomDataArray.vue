@@ -1,3 +1,10 @@
+<script lang="ts">
+// 真·模块级去重记录：同一轮对话（traceId）内同一个文件只发一次 files-send。
+// 必须放在普通 <script> 块（模块作用域）：<script setup> 顶层代码是 setup() 函数体，
+// 每个组件实例都会重新执行，end 重组分组导致组件重挂载时 Set 会跟着重置，去重失效。
+const sentFilesKeys = new Set<string>()
+</script>
+
 <script setup lang="ts">
 import { computed, inject, ref, watch, type Ref, getCurrentInstance } from 'vue';
 import mitt, { type Emitter } from 'mitt';
@@ -105,8 +112,16 @@ watch(
                 }
             })
             if (sendFiles.length > 0) {
-                console.log('Sending files:', sendFiles)
-                emitter.emit('files-send', sendFiles)
+                const unsentFiles = sendFiles.filter(({ fileName, url }) => {
+                    const key = `${traceId.value}|${fileName}|${url}`
+                    if (sentFilesKeys.has(key)) return false
+                    sentFilesKeys.add(key)
+                    return true
+                })
+                if (unsentFiles.length > 0) {
+                    console.log('Sending files:', unsentFiles)
+                    emitter.emit('files-send', unsentFiles)
+                }
             }
         }
     },
