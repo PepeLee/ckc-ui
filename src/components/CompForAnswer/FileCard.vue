@@ -84,9 +84,13 @@ const handleMoreClick = () => {
 
 const downloadFile = async () => {
   try {
-    const url = props.meetingData.url.startsWith('/')
-      ? `${prefix}${props.meetingData.url}`
-      : `${prefix}/${props.meetingData.url}`;
+    // new URL 以当前站点为 base 解析：自带域名的地址保持原样，相对路径自动补全 prefix
+    let url = props.meetingData.url;
+    try {
+      url = new URL(props.meetingData.url, prefix).href;
+    } catch {
+      console.error('无效的文件地址:', props.meetingData.url);
+    }
     const response = await fetch(url, { mode: 'cors' });
     if (!response.ok) {
       throw new Error(`下载失败，状态码：${response.status}`);
