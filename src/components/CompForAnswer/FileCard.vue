@@ -22,7 +22,7 @@
 import { computed, inject, ref } from 'vue';
 import mitt, { type Emitter } from 'mitt';
 import { toggleFileCardPopover } from '../composables/useFileCardPopover';
-import { isSaveableFilename, useShowFileSave } from './saveFileFormats';
+import { isSaveableFilename, useShowFileSave, useFileDownloadToken } from './saveFileFormats';
 import uploadDefault from '../../assets/imgs/ckcDocuments/upload-default.svg'
 import uploadExcel from '../../assets/imgs/ckcDocuments/upload-excel.svg'
 import uploadImage from '../../assets/imgs/ckcDocuments/upload-image.svg'
@@ -91,7 +91,12 @@ const downloadFile = async () => {
     } catch {
       console.error('无效的文件地址:', props.meetingData.url);
     }
-    const response = await fetch(url, { mode: 'cors' });
+    // 使用方传入的鉴权 token（file-download-token），以 jwt-token 请求头携带
+    const token = useFileDownloadToken().value;
+    const response = await fetch(url, {
+      mode: 'cors',
+      headers: token ? { 'jwt-token': token } : undefined,
+    });
     if (!response.ok) {
       throw new Error(`下载失败，状态码：${response.status}`);
     }
