@@ -57,3 +57,26 @@ export function useShowFileSave() {
     return showFileSaveState.value
   })
 }
+
+/** CkcAnswer provide / FileCard inject 使用的鉴权 token key */
+export const FILE_DOWNLOAD_TOKEN_KEY = 'ckcFileDownloadToken'
+
+/** inject 失败时的兜底 token，由 CkcAnswer 通过 syncFileDownloadToken 同步 */
+const fileDownloadTokenState = ref('')
+
+/** CkcAnswer 在 fileDownloadToken 变化时调用，保证自定义节点也能读到最新 token */
+export function syncFileDownloadToken(token: string) {
+  fileDownloadTokenState.value = token
+}
+
+/** FileCard 读取下载鉴权 token：inject 优先，否则用模块兜底状态 */
+export function useFileDownloadToken() {
+  const injected = inject<MaybeRef<string | undefined>>(FILE_DOWNLOAD_TOKEN_KEY, undefined)
+  return computed(() => {
+    const fromInject = unref(injected)
+    if (typeof fromInject === 'string') {
+      return fromInject
+    }
+    return fileDownloadTokenState.value
+  })
+}

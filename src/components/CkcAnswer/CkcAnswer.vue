@@ -103,7 +103,7 @@ import  { type CkcAnswerProps, CKC_IS_HISTORY } from '../types/ckc-answer-props'
 import { MessageType, type Document } from '../types/message';
 import { useMessageView } from '../composables/useMessageView';
 import { formatTimeConsuming } from '../utils';
-import { SHOW_FILE_SAVE_KEY, syncShowFileSave } from '../CompForAnswer/saveFileFormats';
+import { SHOW_FILE_SAVE_KEY, syncShowFileSave, FILE_DOWNLOAD_TOKEN_KEY, syncFileDownloadToken } from '../CompForAnswer/saveFileFormats';
 import CkcAnswerThinking from './CkcAnswerThinking.vue';
 import CkcAnswerToolUse from './CkcAnswerToolUse.vue';
 import CkcAnswerToolUseSilent from './CkcAnswerToolUseSilent.vue';
@@ -130,6 +130,11 @@ provide(CKC_IS_HISTORY, computed(() => prop.isHistory));
 provide(SHOW_FILE_SAVE_KEY, computed(() => prop.showFileSave));
 watch(() => prop.showFileSave, (enabled) => {
   syncShowFileSave(enabled);
+}, { immediate: true });
+// 文件下载鉴权 token：provide 给能注入的后代；sync 给 markstream 自定义节点兜底
+provide(FILE_DOWNLOAD_TOKEN_KEY, computed(() => prop.fileDownloadToken));
+watch(() => prop.fileDownloadToken, (token) => {
+  syncFileDownloadToken(token ?? '');
 }, { immediate: true });
 const emit = defineEmits<{  
   (e: 'clickRecomendation', message: string) : void 
