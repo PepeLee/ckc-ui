@@ -48,7 +48,7 @@ export const message = [
     "type": "thinking",
     "traceId": "traceId_Ip-blV",
     "sessionId": "lipeipei-013_SYS03200057_20260723093103209",
-    "content": " 上传技能",
+    "content": "<custom-span style='color: red'> 上传技能",
     "conversation_id": "lipeipei-013_SYS03200057_20260723093103209",
     "created_at": 1784770595342,
     "position": 0
@@ -57,7 +57,7 @@ export const message = [
     "type": "thinking",
     "traceId": "traceId_Ip-blV",
     "sessionId": "lipeipei-013_SYS03200057_20260723093103209",
-    "content": "将",
+    "content": "</custom-span>将",
     "conversation_id": "lipeipei-013_SYS03200057_20260723093103209",
     "created_at": 1784770595351,
     "position": 0
@@ -1740,10 +1740,37 @@ export const message = [
     "position": 0
   },
   {
-    "type": "heart",
+    "type": "answer",
     "traceId": "traceId_Ip-blV",
     "sessionId": "lipeipei-013_SYS03200057_20260723093103209",
-    "content": "",
+    "content": "阿斯弗<custom-span style='color: red;font-size: 30px;font-weight: 800;'>你好，我是红色的custom-span</custom-span> \n",
+    "conversation_id": "lipeipei-013_SYS03200057_20260723093103209",
+    "created_at": 0,
+    "position": 0
+  },
+  {
+    "type": "answer",
+    "traceId": "traceId_Ip-blV",
+    "sessionId": "lipeipei-013_SYS03200057_20260723093103209",
+    "content": "阿斯方式弗<custom-span style='color: blue;font-size: 20px;font-weight: 800;'>你好，我是蓝色的custom-span</custom-span> \n",
+    "conversation_id": "lipeipei-013_SYS03200057_20260723093103209",
+    "created_at": 0,
+    "position": 0
+  },
+  {
+    "type": "answer",
+    "traceId": "traceId_Ip-blV",
+    "sessionId": "lipeipei-013_SYS03200057_20260723093103209",
+    "content": "爱国<custom-span>你好，我是无色的custom-span</custom-span> \n",
+    "conversation_id": "lipeipei-013_SYS03200057_20260723093103209",
+    "created_at": 0,
+    "position": 0
+  },
+  {
+    "type": "answer",
+    "traceId": "traceId_Ip-blV",
+    "sessionId": "lipeipei-013_SYS03200057_20260723093103209",
+    "content": "爱国<custom-span style='background: pink;'>你好，我是粉色背景的的custom-span</custom-span> \n",
     "conversation_id": "lipeipei-013_SYS03200057_20260723093103209",
     "created_at": 0,
     "position": 0
