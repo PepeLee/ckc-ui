@@ -7,7 +7,7 @@
         :messages="messages"  
         :historyMessages="historyMessages"
         render-custom-id="docs" 
-        :custom-html-tags="['custom-data']"
+        :custom-html-tags="['custom-data', 'custom-span']"
         :show-file-save="true"
         :is-history="false"
         @click-recomendation="recomendationAsk"
@@ -33,7 +33,7 @@
 <script setup lang="ts">
   import { ref, onMounted, provide } from 'vue';
   import CkcAnswer from '../../../src/components/CkcAnswer/index.ts';
-  import {CustomData, CustomDataArray } from '../../../src/components/CompForAnswer/index.ts';
+  import {CustomData, CustomDataArray, CustomSpan } from '../../../src/components/CompForAnswer/index.ts';
   import mitt from 'mitt';
   import type { Message, Document } from '../../../src/components/types/message';
   import { message } from '../const/mock-data/message-file';
@@ -69,6 +69,7 @@
   setCustomComponents('docs', {
     'custom-data': CustomData,
     'custom-data-array': CustomDataArray,
+    'custom-span': CustomSpan,
     // 'markdown': MarkdownCodeBlockNode,
     'code_block': CodeBlockNode
   })
