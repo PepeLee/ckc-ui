@@ -34,7 +34,6 @@ import { computed, type CSSProperties } from 'vue';
 // 仅类型导入，编译期擦除，避免与 useFileCardPopover 形成运行时循环依赖
 import type { FileCardPopoverState } from '../composables/useFileCardPopover';
 import officeSaveAs from '../../assets/imgs/office_save_as.svg'
-// import iconSkill from '../../assets/imgs/icon-skill.svg'
 const props = defineProps<{
   state: FileCardPopoverState;
   onClose: () => void;

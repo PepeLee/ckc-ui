@@ -1,2 +1,5 @@
+packages:
+  - 'ui-demo'
+
 allowBuilds:
   '@parcel/watcher': true
