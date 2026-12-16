@@ -9,6 +9,7 @@
         render-custom-id="docs" 
         :custom-html-tags="['custom-data', 'custom-span']"
         :show-file-save="true"
+        :show-publish-skill="true"
         :is-history="false"
         @click-recomendation="recomendationAsk"
         :markdown-component="MarkdownRender"
@@ -64,6 +65,9 @@
   cardEmitter.on('files-send', (event) => {
     console.log('files-send', event)
   })
+  cardEmitter.on('file-publish-skill', (event) => {
+    console.log('file-publish-skill', event)
+  })
   CustomData.useSource = 'mobile';
   CustomDataArray.useSource = 'mobile';
   setCustomComponents('docs', {
@@ -76,6 +80,16 @@
   const ckcAnswerRef = ref<InstanceType<typeof CkcAnswer> | null>(null)
   const messages = ref<Message[]>([]);
   const historyMessages = ref<Message[]>([]);
+  // mock 一条 zip 产物，用于验证「发布到技能市场」按钮及 file-publish-skill 事件数据
+  const zipMockMessage: Message = {
+    type: 'answer',
+    traceId: 'traceId_Ip-blV',
+    sessionId: 'lipeipei-013_SYS03200057_20260723093103209',
+    content: '<custom-data-array>[{"type":"fileinfo","filename":"测试技能产物.zip","url":"/mock/skill.zip","skillName":"demo-skill","version":"1.0.0"}]</custom-data-array>\n'
+  }
+  const mockMessages: Message[] = message.map(item => item as Message);
+  const endIndex = mockMessages.findIndex(item => item.type === 'end');
+  mockMessages.splice(endIndex > -1 ? endIndex : mockMessages.length, 0, zipMockMessage);
   function alterMessages(actionsProps: any) {
     console.log('actionsProps', actionsProps)
   }
@@ -91,10 +105,10 @@
   onMounted(() => {
     let index = 0;
     const addMessage = () => {
-      if (index < message.length) {
-        messages.value.push(message[index] as Message);
+      if (index < mockMessages.length) {
+        messages.value.push(mockMessages[index] as Message);
         index++;
-        setTimeout(addMessage, 20); // 每200毫秒添加一条消息，模拟流式返回
+        setTimeout(addMessage, 0); // mock 场景取消延迟，便于快速验证文件卡片功能
       }
     };
     addMessage();

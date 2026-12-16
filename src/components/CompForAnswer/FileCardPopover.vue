@@ -20,6 +20,12 @@
       <officeSaveAs />
       <span>保存到个人知识库</span>
     </button>
+    <!-- showPublishSkill 由 FileCard 按「使用方开关 + zip 后缀」计算后传入 -->
+    <button v-if="state.showPublishSkill" class="ckc-ui-file-card__menu-item" type="button" @click="handlePublishSkill">
+      <!-- <iconSkill /> -->
+      <officeSaveAs />
+      <span>发布到技能市场</span>
+    </button>
   </div>
 </template>
 
@@ -28,6 +34,7 @@ import { computed, type CSSProperties } from 'vue';
 // 仅类型导入，编译期擦除，避免与 useFileCardPopover 形成运行时循环依赖
 import type { FileCardPopoverState } from '../composables/useFileCardPopover';
 import officeSaveAs from '../../assets/imgs/office_save_as.svg'
+// import iconSkill from '../../assets/imgs/icon-skill.svg'
 const props = defineProps<{
   state: FileCardPopoverState;
   onClose: () => void;
@@ -47,6 +54,12 @@ const handleDownload = () => {
 
 const handleSave = () => {
   const fn = props.state.onSave;
+  props.onClose();
+  fn?.();
+};
+
+const handlePublishSkill = () => {
+  const fn = props.state.onPublishSkill;
   props.onClose();
   fn?.();
 };

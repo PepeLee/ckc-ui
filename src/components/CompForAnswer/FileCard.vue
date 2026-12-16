@@ -6,7 +6,7 @@
         <div class="ckc-ui-file-card__title" :title="props.meetingData.filename">{{props.meetingData.filename}}</div>
       </div>
     </div>
-    <div v-if="showDownload || showSave" ref="moreElRef" class="ckc-ui-file-card__more" @click.stop="handleMoreClick">
+    <div v-if="showDownload || showSave || showPublishSkill" ref="moreElRef" class="ckc-ui-file-card__more" @click.stop="handleMoreClick">
       <button class="ckc-ui-file-card__action" type="button" aria-label="更多操作">
         <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
           <circle cx="12" cy="5" r="1.7" />
@@ -22,7 +22,7 @@
 import { computed, inject, ref } from 'vue';
 import mitt, { type Emitter } from 'mitt';
 import { toggleFileCardPopover } from '../composables/useFileCardPopover';
-import { isSaveableFilename, useShowFileSave, useFileDownloadToken } from './saveFileFormats';
+import { isSaveableFilename, useShowFileSave, isZipFilename, useShowPublishSkill, useFileDownloadToken } from './saveFileFormats';
 import uploadDefault from '../../assets/imgs/ckcDocuments/upload-default.svg'
 import uploadExcel from '../../assets/imgs/ckcDocuments/upload-excel.svg'
 import uploadImage from '../../assets/imgs/ckcDocuments/upload-image.svg'
@@ -45,6 +45,7 @@ interface FileCardProps {
     meetingData: {
         filename: string;
         url: string;
+        [key: string]: unknown;
     },
     useSource: string
 }
@@ -55,6 +56,9 @@ const showDownload = computed(() => props.useSource !== 'mobile');
 // 保存按钮：使用方开关（show-file-save）开启，且当前文件后缀在可保存列表中
 const allowFileSave = useShowFileSave();
 const showSave = computed(() => allowFileSave.value && isSaveableFilename(props.meetingData.filename));
+// 发布到技能市场：使用方开关（show-publish-skill）开启，且当前产物为 zip
+const allowPublishSkill = useShowPublishSkill();
+const showPublishSkill = computed(() => allowPublishSkill.value && isZipFilename(props.meetingData.filename));
 const cardClick = () => {
     emitter.emit('file-card-click', { 
         fileName: props.meetingData.filename, 
@@ -72,12 +76,18 @@ const handleMoreClick = () => {
         showDownload: showDownload.value,
         // 传给单例 popover，控制菜单里是否渲染「保存到个人知识库」
         showSave: showSave.value,
+        // 传给单例 popover，控制菜单里是否渲染「发布到技能市场」
+        showPublishSkill: showPublishSkill.value,
         onDownload: downloadFile,
         onSave: () => {
             emitter.emit('file-save', {
                 fileName: props.meetingData.filename,
                 url: props.meetingData.url
             });
+        },
+        onPublishSkill: () => {
+            // 将整个产物的 json 数据交给使用方处理
+            emitter.emit('file-publish-skill', props.meetingData);
         },
     });
 }

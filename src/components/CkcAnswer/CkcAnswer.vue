@@ -103,7 +103,7 @@ import  { type CkcAnswerProps, CKC_IS_HISTORY } from '../types/ckc-answer-props'
 import { MessageType, type Document } from '../types/message';
 import { useMessageView } from '../composables/useMessageView';
 import { formatTimeConsuming } from '../utils';
-import { SHOW_FILE_SAVE_KEY, syncShowFileSave, FILE_DOWNLOAD_TOKEN_KEY, syncFileDownloadToken } from '../CompForAnswer/saveFileFormats';
+import { SHOW_FILE_SAVE_KEY, syncShowFileSave, SHOW_PUBLISH_SKILL_KEY, syncShowPublishSkill, FILE_DOWNLOAD_TOKEN_KEY, syncFileDownloadToken } from '../CompForAnswer/saveFileFormats';
 import CkcAnswerThinking from './CkcAnswerThinking.vue';
 import CkcAnswerToolUse from './CkcAnswerToolUse.vue';
 import CkcAnswerToolUseSilent from './CkcAnswerToolUseSilent.vue';
@@ -117,6 +117,7 @@ import MobileDeepThink from '../svg/mobileThink.vue';
 const prop = withDefaults(defineProps<CkcAnswerProps & { showFileSave?: boolean }>(), {
   useSource: 'pc',
   showFileSave: true, // 与类型交叉声明，确保编译进运行时 props
+  showPublishSkill: false,
   isHistory: false
 });
 
@@ -130,6 +131,11 @@ provide(CKC_IS_HISTORY, computed(() => prop.isHistory));
 provide(SHOW_FILE_SAVE_KEY, computed(() => prop.showFileSave));
 watch(() => prop.showFileSave, (enabled) => {
   syncShowFileSave(enabled);
+}, { immediate: true });
+// 发布到技能市场开关：provide 给能注入的后代；sync 给 markstream 自定义节点兜底
+provide(SHOW_PUBLISH_SKILL_KEY, computed(() => prop.showPublishSkill));
+watch(() => prop.showPublishSkill, (enabled) => {
+  syncShowPublishSkill(enabled);
 }, { immediate: true });
 // 文件下载鉴权 token：provide 给能注入的后代；sync 给 markstream 自定义节点兜底
 provide(FILE_DOWNLOAD_TOKEN_KEY, computed(() => prop.fileDownloadToken));
