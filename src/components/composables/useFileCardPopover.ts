@@ -7,8 +7,10 @@ export interface FileCardPopoverState {
   left: number;
   showDownload: boolean;
   showSave: boolean;
+  showPublishSkill: boolean;
   onDownload: (() => void) | null;
   onSave: (() => void) | null;
+  onPublishSkill: (() => void) | null;
 }
 
 export interface FileCardPopoverOptions {
@@ -18,14 +20,19 @@ export interface FileCardPopoverOptions {
   showDownload: boolean;
   /** 是否展示「保存到个人知识库」项（FileCard 已综合开关与后缀） */
   showSave: boolean;
+  /** 是否展示「发布到技能市场」项（FileCard 已综合开关与 zip 后缀） */
+  showPublishSkill: boolean;
   onDownload: () => void;
   onSave: () => void;
+  onPublishSkill: () => void;
 }
 
 const POPOVER_W = 190;
 const POPOVER_H = 110;
 const GAP = 8;
 const EDGE = 8;
+/** 新增「发布到技能市场」后菜单更高，定位时按实际可见项数放宽 */
+const PUBLISH_SKILL_ITEM_H = 40;
 
 // 模块级单例：全局共享一份状态，只挂载一个 popover 实例
 const state = reactive<FileCardPopoverState>({
@@ -34,10 +41,13 @@ const state = reactive<FileCardPopoverState>({
   left: 0,
   showDownload: true,
   showSave: true,
+  showPublishSkill: false,
   onDownload: null,
   onSave: null,
+  onPublishSkill: null,
 });
 
+let popoverHeight = POPOVER_H;
 let container: HTMLElement | null = null;
 let vnode: VNode | null = null;
 let anchorEl: HTMLElement | null = null;
@@ -63,17 +73,17 @@ const computePosition = () => {
 
   // 默认向下弹；下方空间不足时尝试向上翻转（视口坐标内判断）
   let top = rect.bottom + GAP;
-  const canDown = top + POPOVER_H <= window.innerHeight;
+  const canDown = top + popoverHeight <= window.innerHeight;
   if (!canDown) {
     // 下方放不下：先按理想位置翻到按钮上方
-    const upTop = rect.top - GAP - POPOVER_H;
+    const upTop = rect.top - GAP - popoverHeight;
     if (upTop <= EDGE) {
       // 上方完全放得下：贴按钮顶部
       top = upTop;
     } else {
       // 上方也不足：按"面板中线 ≈ 按钮中线"的对齐方式落点，保留至少一半面板可见且与按钮相连，
       // 避免出现"夹在视口边缘、与按钮完全断开"的不自然空隙
-      top = rect.top - GAP - (POPOVER_H / 2);
+      top = rect.top - GAP - (popoverHeight / 2);
       // 仍可能为负，夹到视口上沿 EDGE
       if (top < EDGE) top = EDGE;
     }
@@ -141,8 +151,11 @@ export function openFileCardPopover(options: FileCardPopoverOptions) {
   state.showDownload = options.showDownload;
   // 本次打开的菜单项可见性，来自触发该 popover 的 FileCard
   state.showSave = options.showSave;
+  state.showPublishSkill = options.showPublishSkill;
   state.onDownload = options.onDownload;
   state.onSave = options.onSave;
+  state.onPublishSkill = options.onPublishSkill;
+  popoverHeight = POPOVER_H + (options.showPublishSkill ? PUBLISH_SKILL_ITEM_H : 0);
   computePosition();
   state.visible = true;
 }
@@ -151,6 +164,7 @@ export function closeFileCardPopover() {
   state.visible = false;
   state.onDownload = null;
   state.onSave = null;
+  state.onPublishSkill = null;
   anchorEl = null;
 }
 
