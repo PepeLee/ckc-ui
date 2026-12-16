@@ -28,11 +28,13 @@ export interface FileCardPopoverOptions {
 }
 
 const POPOVER_W = 190;
-const POPOVER_H = 110;
 const GAP = 8;
 const EDGE = 8;
-/** 新增「发布到技能市场」后菜单更高，定位时按实际可见项数放宽 */
-const PUBLISH_SKILL_ITEM_H = 40;
+/** 下列尺寸与 FileCardPopover 样式一致，用于按实际可见项数计算高度 */
+const MENU_ITEM_H = 40;
+const MENU_ITEM_GAP = 2;
+const MENU_PADDING_Y = 12;
+const MENU_BORDER_Y = 2;
 
 // 模块级单例：全局共享一份状态，只挂载一个 popover 实例
 const state = reactive<FileCardPopoverState>({
@@ -47,7 +49,14 @@ const state = reactive<FileCardPopoverState>({
   onPublishSkill: null,
 });
 
-let popoverHeight = POPOVER_H;
+/** 按本次实际渲染的菜单项数量计算高度，避免高估导致向上翻转时留出大段空隙 */
+const getPopoverHeight = () => {
+  const itemCount = Number(state.showDownload) + Number(state.showSave) + Number(state.showPublishSkill);
+  if (!itemCount) return 0;
+  return MENU_PADDING_Y + MENU_BORDER_Y + itemCount * MENU_ITEM_H + (itemCount - 1) * MENU_ITEM_GAP;
+};
+
+let popoverHeight = 0;
 let container: HTMLElement | null = null;
 let vnode: VNode | null = null;
 let anchorEl: HTMLElement | null = null;
@@ -77,8 +86,8 @@ const computePosition = () => {
   if (!canDown) {
     // 下方放不下：先按理想位置翻到按钮上方
     const upTop = rect.top - GAP - popoverHeight;
-    if (upTop <= EDGE) {
-      // 上方完全放得下：贴按钮顶部
+    if (upTop >= EDGE) {
+      // 上方放得下：贴在按钮上方，保持 GAP 间距
       top = upTop;
     } else {
       // 上方也不足：按"面板中线 ≈ 按钮中线"的对齐方式落点，保留至少一半面板可见且与按钮相连，
@@ -155,7 +164,7 @@ export function openFileCardPopover(options: FileCardPopoverOptions) {
   state.onDownload = options.onDownload;
   state.onSave = options.onSave;
   state.onPublishSkill = options.onPublishSkill;
-  popoverHeight = POPOVER_H + (options.showPublishSkill ? PUBLISH_SKILL_ITEM_H : 0);
+  popoverHeight = getPopoverHeight();
   computePosition();
   state.visible = true;
 }
