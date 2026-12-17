@@ -85,10 +85,10 @@
     <div v-if="taskListMessage && $slots.taskList">
       <slot name="taskList" :taskListInfo="taskListMessage"></slot>
     </div>
-    <div class="ckc-ui-task-run-tip" v-if="!end && prop.messages && prop.messages.length > 0">
+    <div class="ckc-ui-task-run-tip" v-if="showRunTip">
       <img class="ckc-ui-task-run-tip-loading" src="../../assets/imgs/loading1.png" alt="avatar" />
       <span class="ckc-ui-task-run-tip-title">任务执行中...</span>
-      <span class="ckc-ui-task-run-tip-text">| 高峰时间段资源紧张，请耐心等待或重试</span>
+      <span class="ckc-ui-task-run-tip-text">| {{ runTip }}</span>
     </div>
     <div v-if="end && $slots.actions">
       <slot name="actions" :messageViewInfo="currentMeassageViewInfo"></slot>
@@ -102,6 +102,7 @@ import { watch, ref, provide, computed } from 'vue';
 import  { type CkcAnswerProps, CKC_IS_HISTORY } from '../types/ckc-answer-props';
 import { MessageType, type Document } from '../types/message';
 import { useMessageView } from '../composables/useMessageView';
+import { useRunTip } from '../composables/useRunTip';
 import { formatTimeConsuming } from '../utils';
 import { SHOW_FILE_SAVE_KEY, syncShowFileSave, SHOW_PUBLISH_SKILL_KEY, syncShowPublishSkill, FILE_DOWNLOAD_TOKEN_KEY, syncFileDownloadToken } from '../CompForAnswer/saveFileFormats';
 import CkcAnswerThinking from './CkcAnswerThinking.vue';
@@ -166,6 +167,17 @@ const allProcessShow = computed(() => {
 const formattedTimeConsuming = computed(() => {
   return formatTimeConsuming(timeConsuming.value);
 })
+
+// 任务执行中的提示语轮播：2~3 秒换一条，同一条不连续出现，轮完打乱重排
+const { tip: runTip, start: startRunTip, stop: stopRunTip } = useRunTip();
+const showRunTip = computed(() => !end.value && !!prop.messages && prop.messages.length > 0);
+watch(showRunTip, (visible) => {
+  if (visible) {
+    startRunTip();
+  } else {
+    stopRunTip();
+  }
+}, { immediate: true });
 
 function clickRecomendation(message: string) {
   emit('clickRecomendation', message);
