@@ -168,7 +168,7 @@ const formattedTimeConsuming = computed(() => {
   return formatTimeConsuming(timeConsuming.value);
 })
 
-// 任务执行中的提示语轮播：2~3 秒换一条，同一条不连续出现，轮完打乱重排
+// 任务执行中的提示语轮播：5 秒换一条，同一条不连续出现，轮完打乱重排
 const { tip: runTip, start: startRunTip, stop: stopRunTip } = useRunTip();
 const showRunTip = computed(() => !end.value && !!prop.messages && prop.messages.length > 0);
 watch(showRunTip, (visible) => {

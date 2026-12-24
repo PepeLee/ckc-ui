@@ -38,7 +38,7 @@ function shuffle<T>(list: T[]): T[] {
 }
 
 /**
- * 任务执行中的提示语轮播：每 2~3 秒随机换一条，
+ * 任务执行中的提示语轮播：每 5 秒随机换一条，
  * 同一条不连续出现，一轮（全部展示过一遍）结束后打乱重排再继续，
  * 高峰时段把 PEAK_TIP 一并加入轮换池。
  */
@@ -66,7 +66,7 @@ export function useRunTip() {
     timer = setTimeout(() => {
       nextTip();
       schedule();
-    }, 2000 + Math.random() * 1000);
+    }, 5000);
   };
 
   const start = () => {
