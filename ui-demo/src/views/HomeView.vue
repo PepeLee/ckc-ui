@@ -59,6 +59,9 @@
   cardEmitter.on('wiki-link-click', (event) => {
     console.log('wiki-link-click', event)
   })
+  cardEmitter.on('file-download', (event) => {
+    console.log('file-download', event)
+  })
   cardEmitter.on('file-save', (event) => {
     console.log('file-save', event)
   })
@@ -68,8 +71,8 @@
   cardEmitter.on('file-publish-skill', (event) => {
     console.log('file-publish-skill', event)
   })
-  CustomData.useSource = 'mobile';
-  CustomDataArray.useSource = 'mobile';
+  CustomData.useSource = 'pc';
+  CustomDataArray.useSource = 'pc';
   setCustomComponents('docs', {
     'custom-data': CustomData,
     'custom-data-array': CustomDataArray,
