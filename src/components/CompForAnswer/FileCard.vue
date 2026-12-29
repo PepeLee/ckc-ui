@@ -22,7 +22,7 @@
 import { computed, inject, ref } from 'vue';
 import mitt, { type Emitter } from 'mitt';
 import { toggleFileCardPopover } from '../composables/useFileCardPopover';
-import { isSaveableFilename, useShowFileSave, isZipFilename, useShowPublishSkill, useFileDownloadToken } from './saveFileFormats';
+import { isSaveableFilename, useShowFileSave, isZipFilename, useShowPublishSkill } from './saveFileFormats';
 import uploadDefault from '../../assets/imgs/ckcDocuments/upload-default.svg'
 import uploadExcel from '../../assets/imgs/ckcDocuments/upload-excel.svg'
 import uploadImage from '../../assets/imgs/ckcDocuments/upload-image.svg'
@@ -50,7 +50,6 @@ interface FileCardProps {
     useSource: string
 }
 const emitter = inject<Emitter<CardEventMap>>('cardEmitter', mitt<CardEventMap>());
-const prefix = `http://${window.location.host}`;
 const props = defineProps<FileCardProps>();
 const showDownload = computed(() => props.useSource !== 'mobile');
 // 保存按钮：使用方开关（show-file-save）开启，且当前文件后缀在可保存列表中
@@ -78,7 +77,12 @@ const handleMoreClick = () => {
         showSave: showSave.value,
         // 传给单例 popover，控制菜单里是否渲染「发布到技能市场」
         showPublishSkill: showPublishSkill.value,
-        onDownload: downloadFile,
+        onDownload: () => {
+            emitter.emit('file-download', {
+                fileName: props.meetingData.filename,
+                url: props.meetingData.url
+            });
+        },
         onSave: () => {
             emitter.emit('file-save', {
                 fileName: props.meetingData.filename,
@@ -90,52 +94,6 @@ const handleMoreClick = () => {
             emitter.emit('file-publish-skill', props.meetingData);
         },
     });
-}
-
-const downloadFile = async () => {
-  try {
-    // new URL 以当前站点为 base 解析：自带域名的地址保持原样，相对路径自动补全 prefix
-    let url = props.meetingData.url;
-    try {
-      url = new URL(props.meetingData.url, prefix).href;
-    } catch {
-      console.error('无效的文件地址:', props.meetingData.url);
-    }
-    // 使用方传入的鉴权 token（file-download-token），以 jwt-token 请求头携带
-    const token = useFileDownloadToken().value;
-    const response = await fetch(url, {
-      mode: 'cors',
-      headers: token ? { 'jwt-token': token } : undefined,
-    });
-    if (!response.ok) {
-      throw new Error(`下载失败，状态码：${response.status}`);
-    }
-    const blob = await response.blob();
-    const dataUrl = await blobToDataURL(blob);
-
-    const link = document.createElement('a');
-    link.href = dataUrl;
-    link.download = props.meetingData.filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    // console.log(props.meetingData.url)
-  } catch (error) {
-    console.error('Download failed:', error);
-  }
-}
-
-function blobToDataURL(blob: Blob) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      resolve(reader.result as string);
-    };
-    reader.onerror = () => {
-      reject(new Error('转换 DataURL 失败'));
-    };
-    reader.readAsDataURL(blob);
-  });
 }
 
 function getIcon() {
